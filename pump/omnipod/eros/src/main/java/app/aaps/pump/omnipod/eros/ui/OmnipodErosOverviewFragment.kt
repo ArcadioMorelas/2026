@@ -641,16 +641,17 @@ class OmnipodErosOverviewFragment : DaggerFragment() {
     }
 
     private fun readableZonedTime(time: DateTime): String {
-        val timeAsJavaData = time.toLocalDateTime().toDate()
+        // Use millis directly to avoid DST bugs in toLocalDateTime().toDate() conversion chain
+        val timeMillis = time.millis
         val timeZone = podStateManager.timeZone.toTimeZone()
         if (timeZone == TimeZone.getDefault()) {
-            return dateUtil.dateAndTimeString(timeAsJavaData.time)
+            return dateUtil.dateAndTimeString(timeMillis)
         }
 
-        val isDaylightTime = timeZone.inDaylightTime(timeAsJavaData)
+        val isDaylightTime = timeZone.inDaylightTime(java.util.Date(timeMillis))
         val locale = resources.configuration.locales[0]
         val timeZoneDisplayName = timeZone.getDisplayName(isDaylightTime, TimeZone.SHORT, locale) + " " + timeZone.getDisplayName(isDaylightTime, TimeZone.LONG, locale)
-        return rh.gs(app.aaps.pump.omnipod.common.R.string.omnipod_common_time_with_timezone, dateUtil.dateAndTimeString(timeAsJavaData.time), timeZoneDisplayName)
+        return rh.gs(app.aaps.pump.omnipod.common.R.string.omnipod_common_time_with_timezone, dateUtil.dateAndTimeString(timeMillis), timeZoneDisplayName)
     }
 
     private fun readableDuration(dateTime: DateTime): String {

@@ -49,6 +49,7 @@ import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.kotlin.plusAssign
 import org.apache.commons.lang3.StringUtils
 import java.time.Duration
+import java.time.Instant
 import java.time.ZonedDateTime
 import java.util.Date
 import java.util.Locale
@@ -373,33 +374,34 @@ class OmnipodDashOverviewFragment : DaggerFragment() {
                 rh.gac(
                     context,
                     when {
-                        expiresAt != null && ZonedDateTime.now().isAfter(expiresAt)               ->
+                        expiresAt != null && Instant.now().isAfter(expiresAt.toInstant())                                          ->
                             app.aaps.core.ui.R.attr.warningColor
 
-                        expiresAt != null && ZonedDateTime.now().isAfter(expiresAt.minusHours(4)) ->
+                        expiresAt != null && Instant.now().isAfter(expiresAt.toInstant().minus(Duration.ofHours(4))) ->
                             app.aaps.core.ui.R.attr.omniYellowColor
 
-                        else                                                                      ->
+                        else                                                                                                       ->
                             app.aaps.core.ui.R.attr.defaultTextColor
                     }
                 )
             )
 
-            val hardEndAt = expiresAt?.plusHours(8)
+            // Use Instant for arithmetic to avoid DST issues
+            val hardEndAt = expiresAt?.toInstant()?.plus(Duration.ofHours(8))
             podInfoBinding.podHardEndDate.text = hardEndAt?.let {
-                dateUtil.dateAndTimeString(it.toEpochSecond() * 1000)
+                dateUtil.dateAndTimeString(it.toEpochMilli())
             } ?: PLACEHOLDER
             podInfoBinding.podHardEndDate.setTextColor(
                 rh.gac(
                     context,
                     when {
-                        hardEndAt != null && ZonedDateTime.now().isAfter(hardEndAt)               ->
+                        hardEndAt != null && Instant.now().isAfter(hardEndAt)                                          ->
                             app.aaps.core.ui.R.attr.warningColor
 
-                        hardEndAt != null && ZonedDateTime.now().isAfter(hardEndAt.minusHours(4)) ->
+                        hardEndAt != null && Instant.now().isAfter(hardEndAt.minus(Duration.ofHours(4))) ->
                             app.aaps.core.ui.R.attr.omniYellowColor
 
-                        else                                                                      ->
+                        else                                                                                           ->
                             app.aaps.core.ui.R.attr.defaultTextColor
                     }
                 )
